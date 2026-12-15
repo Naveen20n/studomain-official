@@ -125,3 +125,6 @@ build/
 # Private student uploads
 backend/private_media/
 android/app/debug.keystore
+
+# Django generated static files
+backend/staticfiles/
