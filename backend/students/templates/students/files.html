@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Student Files</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eff4fa;
+            color: #1e293b;
+            padding: 16px;
+        }
+
+        main {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        select, input {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .file-card {
+            border: 1px solid #e2e8f0;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .download {
+            display: inline-block;
+            background: #059669;
+            color: white;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .logout {
+            background: #dc2626;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<main>
+
+    <header>
+        <h1>Student Files</h1>
+        <p>Signed in as {{ request.user.username }}</p>
+    </header>
+
+    <section>
+
+        <h2>{{ student.name }}</h2>
+
+        <p>Student ID: {{ student.id }}</p>
+
+        <p>Course: {{ student.course }}</p>
+
+    </section>
+
+    <section>
+
+        <h2>Upload File</h2>
+
+        {% if errors %}
+            <div class="error">
+                {{ errors }}
+            </div>
+        {% endif %}
+
+        <form method="post"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <label for="file_type">
+                File Type
+            </label>
+
+            <select name="file_type"
+                    id="file_type">
+
+                <option value="photo">
+                    Student Photo
+                </option>
+
+                <option value="document">
+                    PDF Document
+                </option>
+
+            </select>
+
+            <label for="file">
+                Select File
+            </label>
+
+            <input type="file"
+                   id="file"
+                   name="file"
+                   accept=".jpg,.jpeg,.png,.pdf"
+                   required>
+
+            <p class="muted">
+                Maximum file size: 5 MB
+            </p>
+
+            <button type="submit">
+                Upload File
+            </button>
+
+        </form>
+
+    </section>
+
+    <section>
+
+        <h2>Uploaded Files</h2>
+
+        {% for item in files %}
+
+            <div class="file-card">
+
+                <strong>
+                    {{ item.original_name }}
+                </strong>
+
+                <p class="muted">
+                    Type: {{ item.get_file_type_display }}
+                </p>
+
+                <p class="muted">
+                    Uploaded: {{ item.uploaded_at }}
+                </p>
+
+                <a class="download"
+                   href="{% url 'portal-download' item.id %}">
+                    Download
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <p>No uploaded files.</p>
+
+        {% endfor %}
+
+    </section>
+
+    <form method="post"
+          action="{% url 'file-logout' %}">
+
+        {% csrf_token %}
+
+        <button class="logout"
+                type="submit">
+            Logout
+        </button>
+
+    </form>
+
+</main>
+
+</body>
+</html>
