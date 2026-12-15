@@ -20,6 +20,28 @@ workflows:
           cd ios
           pod install
 
+      - name: Fix iOS deployment targets
+        script: |
+          cd ios
+          ruby <<'RUBY'
+          require 'xcodeproj'
+
+          project = Xcodeproj::Project.open('Pods/Pods.xcodeproj')
+
+          project.targets.each do |target|
+            target.build_configurations.each do |config|
+              current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+
+              if current && current.to_f < 15.0
+                config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+                puts "Updated #{target.name}: #{current} -> 15.0"
+              end
+            end
+          end
+
+          project.save
+          RUBY
+
       - name: Verify Xcode schemes
         script: |
           cd ios
